@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- ==================================================================================================== -->
+    <!-- Menús -->
+    <!-- ==================================================================================================== -->
+    <!-- :::::::::::::: -->
+    <!-- Menú Top Level -->
+    <!-- :::::::::::::: -->
+    <menuitem id="menu_mot_shortcuts"
+              name="Atajos"
+              parent="sale.sale_menu_root"
+              sequence="3"
+              groups="sales_team.group_sale_salesman"/>
+
+    <!-- :::::::::::::::::: -->
+    <!-- Menú Grupo Pedidos -->
+    <!-- :::::::::::::::::: -->
+    <menuitem id="menu_mot_shortcuts_pedidos_sep"
+              name="Pedidos"
+              parent="menu_mot_shortcuts"
+              sequence="50"/>
+
+    <!-- ···································································································· -->
+    <!-- Pedidos de hoy -->
+    <record model="ir.actions.act_window" id="motsoft_sale.pedidos_hoy">
+        <field name="name">Pedidos Hoy</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sale.view_order_tree"/>
+        <field name="domain">['&amp;',
+            ('create_date', '&gt;=', datetime.datetime.combine(context_today() + relativedelta(), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S')),
+            ('create_date', '&lt;', datetime.datetime.combine(context_today() + relativedelta(days = 1), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S'))]
+        </field>
+    </record>
+
+    <menuitem id="menu_mot_shortcuts_pedidos_hoy"
+              name="Pedidos de Hoy"
+              parent="menu_mot_shortcuts_pedidos_sep"
+              action = "motsoft_sale.pedidos_hoy"
+              sequence="100"/>
+    <!-- ···································································································· -->
+
+    <!-- Pedidos a Factuar -->
+    <menuitem id="menu_mot_shortcuts_pedidos_facturar"
+              name="Pedidos a Facturar"
+              parent="menu_mot_shortcuts_pedidos_sep"
+              action = "sale.action_orders_to_invoice"
+              sequence="200"/>
+
+    <!-- ::::::::::::::::::: -->
+    <!-- Menú Grupo Facturas -->
+    <!-- ::::::::::::::::::: -->
+    <menuitem id="menu_mot_shortcuts_fras_sep"
+              name="Facturas"
+              parent="menu_mot_shortcuts"
+              sequence="100"/>
+
+    <!-- ···································································································· -->
+    <!-- Facturas Borrador -->
+    <record model="ir.actions.act_window" id="motsoft_sale.fras_borrador">
+        <field name="name">Facturas Borrador</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="account.view_out_invoice_tree"/>
+        <field name="domain">[('state','=','draft'),
+                              ('journal_id.type','=','sale'),
+                              ('move_type', '=', 'out_invoice')]
+        </field>
+        <field name="context">{'default_move_type': 'out_invoice'}</field>
+    </record>
+
+    <menuitem id="menu_mot_fras_borrador"
+              name="Facturas Borrador"
+              parent="menu_mot_shortcuts_fras_sep"
+              sequence="100"
+              action = "motsoft_sale.fras_borrador" />
+    <!-- ···································································································· -->
+
+    <!-- ···································································································· -->
+    <!--  Facturas de Hoy -->
+    <record model="ir.actions.act_window" id="motsoft_sale.fras_hoy">
+        <field name="name">Facturas de Hoy</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="account.view_out_invoice_tree"/>
+        <field name="domain">['&amp;','&amp;',
+                              ('create_date', '&gt;=', datetime.datetime.combine(context_today() + relativedelta(), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S')),
+                              ('create_date', '&lt;', datetime.datetime.combine(context_today() + relativedelta(days = 1), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S')),
+                              ('journal_id.type','=','sale')]
+        </field>
+    </record>
+
+    <menuitem id="menu_mot_fras_hoy"
+              name="Facturas de Hoy"
+              parent="menu_mot_shortcuts_fras_sep"
+              sequence="200"
+              action = "motsoft_sale.fras_hoy" />
+    <!-- ···································································································· -->
+
+    <!-- :::::::::::::::::::: -->
+    <!-- Menú Grupo Albaranes -->
+    <!-- :::::::::::::::::::: -->
+<!--    <menuitem id="menu_mot_shortcuts_albaranes_sep"-->
+<!--              name="Albaranes"-->
+<!--              parent="menu_mot_shortcuts"-->
+<!--              sequence="200"/>-->
+
+    <!-- ···································································································· -->
+    <!-- Albaranes de Hoy -->
+<!--    <record model="ir.actions.act_window" id="motsoft_sale.albaranes_hoy">-->
+<!--        <field name="name">Albaranes de Hoy</field>-->
+<!--        <field name="res_model">stock.picking</field>-->
+<!--        <field name="view_mode">tree,form</field>-->
+<!--        <field name="view_id" ref="stock.vpicktree"/>-->
+<!--        <field name="domain">-->
+<!--            ['&amp;', '&amp;',-->
+<!--            ('create_date', '&gt;=', datetime.datetime.combine(context_today() + relativedelta(), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S')),-->
+<!--            ('create_date', '&lt;', datetime.datetime.combine(context_today() + relativedelta(days = 1), datetime.time(0, 0, 0)).strftime('%Y-%m-%d %H:%M:%S')),-->
+<!--            ('picking_type_code', 'ilike', 'outgoing')]-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    <menuitem id="menu_mot_albaranes_hoy"-->
+<!--              name="Albaranes de Hoy"-->
+<!--              parent="menu_mot_shortcuts_albaranes_sep"-->
+<!--              sequence="200"-->
+<!--              action = "motsoft_sale.albaranes_hoy" />-->
+    <!-- ···································································································· -->
+
+    <!-- ···································································································· -->
+    <!-- Albaranes de Hoy - Imprimir -->
+<!--    <record model="ir.actions.server" id="motsoft_sale.albaranes_hoy_imprimir">-->
+<!--        <field name="name">Albaranes de Hoy - Imprimir</field>-->
+<!--        <field name="type">ir.actions.server</field>-->
+<!--        <field name="model_id" ref="model_stock_picking"/>-->
+<!--        <field name="state">code</field>-->
+<!--        <field name="code">action = model.deysanka_imprimir_hoy()</field>-->
+<!--    </record>-->
+
+<!--    <menuitem id="menu_mot_albaranes_hoy_imprimir"-->
+<!--              name="Albaranes de Hoy - Imprimir"-->
+<!--              parent="menu_mot_shortcuts_albaranes_sep"-->
+<!--              sequence="300"-->
+<!--              action = "motsoft_sale.albaranes_hoy_imprimir" />-->
+    <!-- ···································································································· -->
+    <!-- ==================================================================================================== -->
+
+    <!-- ==================================================================================================== -->
+    <!-- Acciones: Facturar Pedidos -->
+    <!-- ==================================================================================================== -->
+    <record id="motsoft_sale.invoice_orders" model="ir.actions.server">
+        <field name="name">Facturar Individualmente</field>
+        <field name="type">ir.actions.server</field>
+        <field name="model_id" ref="model_sale_order" />
+        <field name="binding_model_id" ref="model_sale_order" />
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.motsoft_invoice_orders()</field>
+    </record>
+    <!-- ==================================================================================================== -->
+
+    <!-- ==================================================================================================== -->
+    <!-- Pedidos Lista -->
+    <!-- ==================================================================================================== -->
+    <record id="motsoft_sale.view_order_tree" model="ir.ui.view">
+        <field name="name">motsoft_sale_view_order_tree</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="default_order">date_order desc</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="date_order" string="Order Date"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- ==================================================================================================== -->
+
+    <!-- ==================================================================================================== -->
+    <!-- Pedidos Lista Search -->
+    <!-- ==================================================================================================== -->
+    <record id="motsoft_sale.sale_order_view_search_inherit_sale" model="ir.ui.view">
+        <field name="name">motsoft_sale_sale_order_view_search_inherit_sale</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_view_search_inherit_sale"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='order_date']" position="before">
+                <filter name="filter_create_date" string="Fecha Creación" date="create_date"/>
+                <separator/>
+            </xpath>
+        </field>
+    </record>
+    <!-- ==================================================================================================== -->
+
+    <!-- ==================================================================================================== -->
+    <!-- Pedido Formulario -->
+    <!-- ==================================================================================================== -->
+    <record id="motsoft_sale.view_order_form" model="ir.ui.view">
+        <field name="name">motsoft_sale_view_order_form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='partner_invoice_id']" position="attributes">
+                <attribute name="domain">[('parent_id','child_of',[partner_id])]</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_shipping_id']" position="attributes">
+                <attribute name="domain">[('parent_id','child_of',[partner_id])]</attribute>
+            </xpath>
+
+        </field>
+    </record>
+    <!-- ==================================================================================================== -->
+
+</odoo>
